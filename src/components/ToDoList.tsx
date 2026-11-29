@@ -5,12 +5,35 @@ import { useEffect, useState } from "react";
 
 type Task = {
 	id: `${string}-${string}-${string}-${string}-${string}`;
-	taskInformation: string;
+	information: string;
+	completed: boolean;
 };
 
 export default function ToDoList() {
 	const [tasks, setTasks] = useState<Task[]>(loadTasks());
+	const sortedTasks = [...tasks].sort(
+		(a, b) => Number(a.completed) - Number(b.completed),
+	);
+
 	const [newTaskInformation, setNewTaskInformation] = useState("");
+
+	const tasksCompleted = tasks.filter((t) => t.completed).length;
+	const tasksCompletedPercentage =
+		tasks.length > 0 ? (tasksCompleted * 100) / tasks.length : 0;
+
+	function toggleTask(id: Task["id"]) {
+		setTasks((t) => {
+			const updatedTask = t.find((t) => t.id === id);
+			if (!updatedTask) return t;
+
+			const toggled = { ...updatedTask, completed: !updatedTask.completed };
+			const remaining = t.filter((t) => t.id !== id);
+
+			return toggled.completed
+				? [...remaining, toggled]
+				: [toggled, ...remaining];
+		});
+	}
 
 	function handleInputChange(event: React.ChangeEvent<HTMLInputElement>) {
 		setNewTaskInformation(event.currentTarget.value);
@@ -22,10 +45,11 @@ export default function ToDoList() {
 
 		const newTask: Task = {
 			id: crypto.randomUUID(),
-			taskInformation: newTaskInformation,
+			information: newTaskInformation,
+			completed: false,
 		};
 
-		setTasks((t) => [newTask, ...t]);
+		setTasks((t) => [...t, newTask]);
 		setNewTaskInformation("");
 	}
 
@@ -35,7 +59,7 @@ export default function ToDoList() {
 
 	useEffect(() => {
 		localStorage.setItem("TASKS", JSON.stringify(tasks));
-	});
+	}, [tasks]);
 
 	function loadTasks(): Task[] {
 		const taskJSON = localStorage.getItem("TASKS");
@@ -45,19 +69,33 @@ export default function ToDoList() {
 
 	return (
 		<div className="mt-20 mb-40 flex flex-col items-center">
-			<h1 className="mb-5 border-b-2 text-4xl font-bold text-rose-300">
-				Tasks:
-			</h1>
+			<h1 className="mb-3 text-4xl font-bold text-rose-300">Tasks</h1>
 
-			<ol className="">
-				{tasks.map((task) => (
+			<div className="mb-3 h-5 w-[45ch] overflow-hidden rounded-2xl border bg-white">
+				<div
+					className="h-full bg-green-500 transition-all duration-300"
+					style={{ width: `${tasksCompletedPercentage}%` }}
+				></div>
+			</div>
+
+			<ol>
+				{sortedTasks.map((task) => (
 					<li
-						className="flex w-100 justify-between border-b p-3 text-2xl text-rose-300"
+						className="flex w-[35ch] justify-between border-b p-3 text-2xl text-rose-300"
 						key={task.id}
 					>
-						<p className="max-w-[25ch] font-semibold wrap-break-word">
-							{task.taskInformation}
-						</p>
+						<div className="flex flex-row gap-3">
+							<input
+								type="checkbox"
+								checked={task.completed}
+								className="peer rounded-5xl w-5 outline-0 checked:text-gray-500"
+								onChange={() => toggleTask(task.id)}
+							/>
+							<p className="max-w-[25ch] font-semibold wrap-break-word peer-checked:line-through">
+								{task.information}
+							</p>
+						</div>
+
 						<button
 							className="cursor-pointer text-gray-950 hover:text-gray-600"
 							type="button"

@@ -13,7 +13,7 @@ export default function Timer() {
 
 	useEffect(() => {
 		setElapsedTime(0);
-		setTotalTime(isWorkTime ? 1500 : 300);
+		setTotalTime(isWorkTime ? 1500 : 15);
 	}, [isWorkTime]);
 
 	useEffect(() => {
@@ -47,7 +47,8 @@ export default function Timer() {
 	function formatTimeLeft() {
 		const minutes = String(Math.floor((totalTime - elapsedTime) / 60));
 		const seconds = String((totalTime - elapsedTime) % 60);
-		const formatedTimeLeft = `${minutes.padStart(2, "0")}:${seconds.padStart(2, "0")}`;
+		const formatedTimeLeft =
+			minutes !== "0" ? `${minutes}:${seconds.padStart(2, "0")}` : seconds;
 
 		document.title = `${formatedTimeLeft} - ${isWorkTime ? "Keep up the hard work!" : "Enjoy your break!"}`;
 		return formatedTimeLeft;
@@ -74,7 +75,7 @@ export default function Timer() {
 					</button>
 				</div>
 
-				<p className="font-sans text-9xl font-bold text-white text-shadow-2xs">
+				<p className="min-w-[5ch] text-center font-sans text-9xl font-bold text-white text-shadow-2xs">
 					{formatTimeLeft()}
 				</p>
 				<button

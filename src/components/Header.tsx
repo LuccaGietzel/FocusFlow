@@ -10,14 +10,14 @@ export default function Header() {
 			<button
 				type="button"
 				onClick={() => setExplainationVisible(!explainationVisible)}
-				className="sticky top-2.5 left-305 z-20 cursor-pointer text-3xl hover:text-gray-400"
+				className="fixed top-2.5 right-0 z-20 cursor-pointer text-3xl hover:text-gray-400"
 			>
 				<FontAwesomeIcon icon={faEllipsisVertical} />
 			</button>
 			<div
 				className={`${explainationVisible ? "" : "hidden"} fixed inset-x-0 top-10 p-3 text-center text-xl text-gray-800`}
 			>
-				<div className="absolute inset-0 bg-white/20 [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_80%)] backdrop-blur-md"></div>
+				<div className="absolute inset-0 bg-white/20 [mask-image:radial-gradient(ellipse_at_center,black_60%,transparent_85%)] py-5 backdrop-blur-md"></div>
 				<p
 					className={`${explainationVisible ? "" : "hidden"}mb-1 relative text-4xl`}
 				>
