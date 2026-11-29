@@ -84,14 +84,14 @@ export default function ToDoList() {
 						className="flex w-[35ch] justify-between border-b p-3 text-2xl text-rose-300"
 						key={task.id}
 					>
-						<div className="flex flex-row gap-3">
+						<div className="flex flex-row items-center gap-3">
 							<input
 								type="checkbox"
 								checked={task.completed}
-								className="peer rounded-5xl w-5 outline-0 checked:text-gray-500"
+								className="peer h-6 w-6 appearance-none rounded-full border checked:bg-red-300"
 								onChange={() => toggleTask(task.id)}
 							/>
-							<p className="max-w-[25ch] font-semibold wrap-break-word peer-checked:line-through">
+							<p className="max-w-[25ch] font-semibold wrap-break-word decoration-[1.5] peer-checked:line-through">
 								{task.information}
 							</p>
 						</div>

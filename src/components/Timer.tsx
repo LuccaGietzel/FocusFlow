@@ -2,19 +2,19 @@ import { faForwardStep } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useEffect, useRef, useState } from "react";
 import alarm from "../assets/alarm.mp3";
+import { useWebNotification } from "../hooks/useWebNotification";
 
 export default function Timer() {
-	const alarmSound = new Audio(alarm);
+	const { requestPermission, sendNotification } = useWebNotification();
+
+	const alarmSoundRef = useRef(new Audio(alarm));
+
 	const [isRunning, setIsRunning] = useState(false);
 	const [elapsedTime, setElapsedTime] = useState(0);
 	const [isWorkTime, setIsWorkTime] = useState(true);
-	const [totalTime, setTotalTime] = useState(1500);
 	const intervalIdRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-	useEffect(() => {
-		setElapsedTime(0);
-		setTotalTime(isWorkTime ? 1500 : 15);
-	}, [isWorkTime]);
+	const totalTime = isWorkTime ? 1500 : 15;
 
 	useEffect(() => {
 		if (!isRunning) {
@@ -23,18 +23,7 @@ export default function Timer() {
 		}
 
 		intervalIdRef.current = setInterval(() => {
-			setElapsedTime((e) => {
-				const nextElapsed = e + 1;
-
-				if (totalTime - nextElapsed <= 0) {
-					setIsWorkTime(!isWorkTime);
-					alarmSound.currentTime = 0;
-					alarmSound.play();
-					return 0;
-				}
-
-				return nextElapsed;
-			});
+			setElapsedTime((e) => e + 1);
 		}, 1000);
 
 		return () => {
@@ -42,16 +31,41 @@ export default function Timer() {
 				clearInterval(intervalIdRef.current);
 			}
 		};
-	}, [isRunning, totalTime]);
+	}, [isRunning]);
+
+	useEffect(() => {
+		if (elapsedTime >= totalTime) {
+			sendNotification(isWorkTime ? "Work time over!" : "Break over!", {
+				body: isWorkTime ? "Enjoy your break!" : "Time to work hard.",
+				tag: "focus-flow-timer", // Extra safety against duplicate OS popups
+			});
+
+			alarmSoundRef.current.currentTime = 0;
+			alarmSoundRef.current.play();
+
+			setElapsedTime(0);
+			setIsWorkTime((prev) => !prev);
+		}
+	}, [elapsedTime, totalTime, isWorkTime, sendNotification]);
+
+	function handleStartPause() {
+		if (!isRunning) {
+			requestPermission();
+		}
+		setIsRunning((prev) => !prev);
+	}
 
 	function formatTimeLeft() {
-		const minutes = String(Math.floor((totalTime - elapsedTime) / 60));
-		const seconds = String((totalTime - elapsedTime) % 60);
-		const formatedTimeLeft =
+		const remaining = Math.max(0, totalTime - elapsedTime);
+		const minutes = String(Math.floor(remaining / 60));
+		const seconds = String(remaining % 60);
+		const formattedTimeLeft =
 			minutes !== "0" ? `${minutes}:${seconds.padStart(2, "0")}` : seconds;
 
-		document.title = `${formatedTimeLeft} - ${isWorkTime ? "Keep up the hard work!" : "Enjoy your break!"}`;
-		return formatedTimeLeft;
+		if (isRunning) {
+			document.title = `${formattedTimeLeft} - ${isWorkTime ? "Keep up the hard work!" : "Enjoy your break!"}`;
+		}
+		return formattedTimeLeft;
 	}
 
 	return (
@@ -65,6 +79,7 @@ export default function Timer() {
 						type="button"
 						onClick={() => {
 							setIsWorkTime(!isWorkTime);
+							setElapsedTime(0);
 							setIsRunning(false);
 						}}
 					>
@@ -80,7 +95,7 @@ export default function Timer() {
 				</p>
 				<button
 					type="button"
-					onClick={() => setIsRunning(!isRunning)}
+					onClick={handleStartPause}
 					className="mt-3 h-fit w-fit cursor-pointer rounded-xl bg-white px-10 py-3 text-2xl text-rose-600 drop-shadow-lg transition-all hover:scale-105 active:scale-107"
 				>
 					{isRunning ? "Pause" : "Start"}
