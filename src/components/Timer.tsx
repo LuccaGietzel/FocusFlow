@@ -10,57 +10,39 @@ export default function Timer() {
 
 	const [isRunning, setIsRunning] = useState(false);
 	const [isWorkTime, setIsWorkTime] = useState(true);
+	const [timeLeft, setTimeLeft] = useState(30);
 
-	const totalSeconds = isWorkTime ? 1500 : 15;
-	const [timeLeft, setTimeLeft] = useState(totalSeconds);
-
-	const intervalIdRef = useRef<ReturnType<typeof setInterval> | null>(null);
-
-	// Reset time left when work/break mode changes manually via buttons
-	useEffect(() => {
-		setTimeLeft(isWorkTime ? 1500 : 15);
-	}, [isWorkTime]);
-
+	// 1. Tick down every second while running
 	useEffect(() => {
 		if (!isRunning) {
 			document.title = "Focus Flow";
 			return;
 		}
 
-		intervalIdRef.current = setInterval(() => {
-			setTimeLeft((prev) => {
-				if (prev <= 1) {
-					console.log("Timer hit zero, switching modes!");
-
-					// Send browser notification if permission is granted
-					if (Notification.permission === "granted") {
-						sendNotification(isWorkTime ? "Work time over!" : "Break over!", {
-							body: isWorkTime ? "Enjoy your break!" : "Time to work hard.",
-							tag: "focus-flow-timer",
-						});
-					}
-
-					// Play alarm sound once
-					alarmSoundRef.current.currentTime = 0;
-					alarmSoundRef.current
-						.play()
-						.catch((err) => console.log("Audio play blocked:", err));
-
-					// Toggle mode and instantly set the new duration so it keeps counting down
-					const nextIsWork = !isWorkTime;
-					setIsWorkTime(nextIsWork);
-					return nextIsWork ? 1500 : 15;
-				}
-				return prev - 1;
-			});
+		const intervalId = setInterval(() => {
+			setTimeLeft((prev) => Math.max(0, prev - 1));
 		}, 1000);
 
-		return () => {
-			if (intervalIdRef.current !== null) {
-				clearInterval(intervalIdRef.current);
-			}
-		};
-	}, [isRunning, isWorkTime, sendNotification]);
+		return () => clearInterval(intervalId);
+	}, [isRunning]);
+
+	// 2. Trigger notification, audio, and mode swap cleanly when timeLeft hits 0
+	useEffect(() => {
+		if (!isRunning || timeLeft > 0) return;
+
+		sendNotification(isWorkTime ? "Work time over!" : "Break over!", {
+			body: isWorkTime ? "Enjoy your break!" : "Time to work hard.",
+		});
+
+		alarmSoundRef.current.currentTime = 0;
+		alarmSoundRef.current
+			.play()
+			.catch((err) => console.log("Audio play blocked:", err));
+
+		const nextIsWork = !isWorkTime;
+		setIsWorkTime(nextIsWork);
+		setTimeLeft(nextIsWork ? 30 : 15);
+	}, [timeLeft, isRunning, isWorkTime, sendNotification]);
 
 	async function handleStartPause() {
 		if (!isRunning) {
@@ -91,7 +73,9 @@ export default function Timer() {
 					<button
 						type="button"
 						onClick={() => {
-							setIsWorkTime(!isWorkTime);
+							const nextIsWork = !isWorkTime;
+							setIsWorkTime(nextIsWork);
+							setTimeLeft(nextIsWork ? 30 : 15);
 							setIsRunning(false);
 						}}
 					>

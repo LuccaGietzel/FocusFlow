@@ -26,7 +26,7 @@ export function useWebNotification() {
 				return null;
 			}
 
-			// Check browser's actual permission directly instead of relying on stale state
+			// Directly check the browser's live permission instead of stale React state
 			if (Notification.permission === "granted") {
 				const notification = new Notification(title, options);
 
@@ -38,7 +38,7 @@ export function useWebNotification() {
 				return notification;
 			}
 
-			console.warn("Notification permission not granted.");
+			console.warn("Notification permission is not granted.");
 			return null;
 		},
 		[isSupported],
