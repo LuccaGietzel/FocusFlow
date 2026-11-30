@@ -2,6 +2,7 @@ import { faForwardStep } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useEffect, useRef, useState } from "react";
 import alarm from "../assets/alarm.mp3";
+import { useSettings } from "../context/SettingsContext";
 import { useWebNotification } from "../hooks/useWebNotification";
 
 export default function Timer() {
@@ -10,7 +11,8 @@ export default function Timer() {
 
 	const [isRunning, setIsRunning] = useState(false);
 	const [isWorkTime, setIsWorkTime] = useState(true);
-	const [timeLeft, setTimeLeft] = useState(30);
+	const { workTimeMinutes, breakTimeMinutes } = useSettings();
+	const [timeLeft, setTimeLeft] = useState(workTimeMinutes);
 
 	// 1. Tick down every second while running
 	useEffect(() => {
@@ -20,11 +22,25 @@ export default function Timer() {
 		}
 
 		const intervalId = setInterval(() => {
-			setTimeLeft((prev) => Math.max(0, prev - 1));
+			setTimeLeft((prev) => Math.max(0, prev - 1 / 60));
 		}, 1000);
 
 		return () => clearInterval(intervalId);
 	}, [isRunning]);
+
+	useEffect(() => {
+		if (isWorkTime) {
+			setIsRunning(false);
+			setTimeLeft(workTimeMinutes);
+		}
+	}, [workTimeMinutes]);
+
+	useEffect(() => {
+		if (!isWorkTime) {
+			setIsRunning(false);
+			setTimeLeft(breakTimeMinutes);
+		}
+	}, [breakTimeMinutes]);
 
 	// 2. Trigger notification, audio, and mode swap cleanly when timeLeft hits 0
 	useEffect(() => {
@@ -41,7 +57,7 @@ export default function Timer() {
 
 		const nextIsWork = !isWorkTime;
 		setIsWorkTime(nextIsWork);
-		setTimeLeft(nextIsWork ? 30 : 15);
+		setTimeLeft(nextIsWork ? workTimeMinutes : breakTimeMinutes);
 	}, [timeLeft, isRunning, isWorkTime, sendNotification]);
 
 	async function handleStartPause() {
@@ -52,8 +68,8 @@ export default function Timer() {
 	}
 
 	function formatTimeLeft() {
-		const minutes = String(Math.floor(timeLeft / 60));
-		const seconds = String(timeLeft % 60);
+		const minutes = String(Math.floor(timeLeft));
+		const seconds = String(Math.floor((timeLeft * 60) % 60));
 		const formatted =
 			minutes !== "0" ? `${minutes}:${seconds.padStart(2, "0")}` : seconds;
 
@@ -75,7 +91,7 @@ export default function Timer() {
 						onClick={() => {
 							const nextIsWork = !isWorkTime;
 							setIsWorkTime(nextIsWork);
-							setTimeLeft(nextIsWork ? 30 : 15);
+							setTimeLeft(nextIsWork ? workTimeMinutes : breakTimeMinutes);
 							setIsRunning(false);
 						}}
 					>
