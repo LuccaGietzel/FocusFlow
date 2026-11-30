@@ -6,15 +6,20 @@ import { useWebNotification } from "../hooks/useWebNotification";
 
 export default function Timer() {
 	const { requestPermission, sendNotification } = useWebNotification();
-
 	const alarmSoundRef = useRef(new Audio(alarm));
 
 	const [isRunning, setIsRunning] = useState(false);
-	const [elapsedTime, setElapsedTime] = useState(0);
 	const [isWorkTime, setIsWorkTime] = useState(true);
+
+	const totalSeconds = isWorkTime ? 1500 : 15;
+	const [timeLeft, setTimeLeft] = useState(totalSeconds);
+
 	const intervalIdRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-	const totalTime = isWorkTime ? 1500 : 15;
+	// Reset time left when work/break mode changes manually via buttons
+	useEffect(() => {
+		setTimeLeft(isWorkTime ? 1500 : 15);
+	}, [isWorkTime]);
 
 	useEffect(() => {
 		if (!isRunning) {
@@ -23,7 +28,31 @@ export default function Timer() {
 		}
 
 		intervalIdRef.current = setInterval(() => {
-			setElapsedTime((e) => e + 1);
+			setTimeLeft((prev) => {
+				if (prev <= 1) {
+					console.log("Timer hit zero, switching modes!");
+
+					// Send browser notification if permission is granted
+					if (Notification.permission === "granted") {
+						sendNotification(isWorkTime ? "Work time over!" : "Break over!", {
+							body: isWorkTime ? "Enjoy your break!" : "Time to work hard.",
+							tag: "focus-flow-timer",
+						});
+					}
+
+					// Play alarm sound once
+					alarmSoundRef.current.currentTime = 0;
+					alarmSoundRef.current
+						.play()
+						.catch((err) => console.log("Audio play blocked:", err));
+
+					// Toggle mode and instantly set the new duration so it keeps counting down
+					const nextIsWork = !isWorkTime;
+					setIsWorkTime(nextIsWork);
+					return nextIsWork ? 1500 : 15;
+				}
+				return prev - 1;
+			});
 		}, 1000);
 
 		return () => {
@@ -31,42 +60,25 @@ export default function Timer() {
 				clearInterval(intervalIdRef.current);
 			}
 		};
-	}, [isRunning]);
-
-	useEffect(() => {
-		if (elapsedTime >= totalTime) {
-			sendNotification(isWorkTime ? "Work time over!" : "Break over!", {
-				body: isWorkTime ? "Enjoy your break!" : "Time to work hard.",
-				tag: "focus-flow-timer",
-			});
-
-			alarmSoundRef.current.currentTime = 0;
-			alarmSoundRef.current.play();
-
-			setElapsedTime(0);
-			setIsWorkTime((prev) => !prev);
-		}
-	}, [elapsedTime, totalTime, isWorkTime, sendNotification]);
+	}, [isRunning, isWorkTime, sendNotification]);
 
 	async function handleStartPause() {
 		if (!isRunning) {
-			// Await the permission prompt so it's tied cleanly to the click event
 			await requestPermission();
 		}
 		setIsRunning((prev) => !prev);
 	}
 
 	function formatTimeLeft() {
-		const remaining = Math.max(0, totalTime - elapsedTime);
-		const minutes = String(Math.floor(remaining / 60));
-		const seconds = String(remaining % 60);
-		const formattedTimeLeft =
+		const minutes = String(Math.floor(timeLeft / 60));
+		const seconds = String(timeLeft % 60);
+		const formatted =
 			minutes !== "0" ? `${minutes}:${seconds.padStart(2, "0")}` : seconds;
 
 		if (isRunning) {
-			document.title = `${formattedTimeLeft} - ${isWorkTime ? "Keep up the hard work!" : "Enjoy your break!"}`;
+			document.title = `${formatted} - ${isWorkTime ? "Keep up the hard work!" : "Enjoy your break!"}`;
 		}
-		return formattedTimeLeft;
+		return formatted;
 	}
 
 	return (
@@ -80,7 +92,6 @@ export default function Timer() {
 						type="button"
 						onClick={() => {
 							setIsWorkTime(!isWorkTime);
-							setElapsedTime(0);
 							setIsRunning(false);
 						}}
 					>
