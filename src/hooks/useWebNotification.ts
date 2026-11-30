@@ -26,15 +26,10 @@ export function useWebNotification() {
 				return null;
 			}
 
-			let currentPermission = permission;
-			if (currentPermission === "default") {
-				currentPermission = await requestPermission();
-			}
-
-			if (currentPermission === "granted") {
+			// Check browser's actual permission directly instead of relying on stale state
+			if (Notification.permission === "granted") {
 				const notification = new Notification(title, options);
 
-				// Optional: handle user clicking the notification
 				notification.onclick = () => {
 					window.focus();
 					notification.close();
@@ -43,9 +38,10 @@ export function useWebNotification() {
 				return notification;
 			}
 
+			console.warn("Notification permission not granted.");
 			return null;
 		},
-		[isSupported, permission, requestPermission],
+		[isSupported],
 	);
 
 	return { isSupported, permission, requestPermission, sendNotification };

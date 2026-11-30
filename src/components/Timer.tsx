@@ -37,7 +37,7 @@ export default function Timer() {
 		if (elapsedTime >= totalTime) {
 			sendNotification(isWorkTime ? "Work time over!" : "Break over!", {
 				body: isWorkTime ? "Enjoy your break!" : "Time to work hard.",
-				tag: "focus-flow-timer", // Extra safety against duplicate OS popups
+				tag: "focus-flow-timer",
 			});
 
 			alarmSoundRef.current.currentTime = 0;
@@ -48,9 +48,10 @@ export default function Timer() {
 		}
 	}, [elapsedTime, totalTime, isWorkTime, sendNotification]);
 
-	function handleStartPause() {
+	async function handleStartPause() {
 		if (!isRunning) {
-			requestPermission();
+			// Await the permission prompt so it's tied cleanly to the click event
+			await requestPermission();
 		}
 		setIsRunning((prev) => !prev);
 	}

@@ -88,7 +88,7 @@ export default function ToDoList() {
 							<input
 								type="checkbox"
 								checked={task.completed}
-								className="peer h-6 w-6 appearance-none rounded-full border checked:bg-red-300"
+								className="peer h-6 w-6 cursor-pointer appearance-none rounded-full border checked:bg-red-300"
 								onChange={() => toggleTask(task.id)}
 							/>
 							<p className="max-w-[25ch] font-semibold wrap-break-word decoration-[1.5] peer-checked:line-through">
