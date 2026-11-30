@@ -37,8 +37,10 @@ export default function Settings() {
 	const handleSave = (e: React.FormEvent) => {
 		e.preventDefault();
 		// Add your save logic / API call here
-		if (newWorkTimeMinutes && newBreakTimeMinutes) {
+		if (newWorkTimeMinutes) {
 			setWorkTimeMinutes(newWorkTimeMinutes);
+		}
+		if (newBreakTimeMinutes) {
 			setBreakTimeMinutes(newBreakTimeMinutes);
 		}
 
