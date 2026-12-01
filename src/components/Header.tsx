@@ -32,6 +32,13 @@ export default function Header() {
 				<p
 					className={`${explainationVisible ? "" : "hidden"}my-1 relative z-10`}
 				>
+					<strong>Settings:</strong> Click the settings icon in the top left of
+					the screen to open settings, where you can set your desired lengths
+					for each session.
+				</p>
+				<p
+					className={`${explainationVisible ? "" : "hidden"}my-1 relative z-10`}
+				>
 					<strong>Add Tasks:</strong> Type a task into the input box then press
 					enter to populate your task list.
 				</p>
