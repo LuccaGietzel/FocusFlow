@@ -54,7 +54,6 @@ export default function Settings() {
 				type="button"
 				onClick={() => setIsOpen((prev) => !prev)}
 				aria-expanded={isOpen}
-				aria-label={isOpen ? "Close settings" : "Open settings"}
 				className="fixed top-2.5 left-3 z-20 cursor-pointer text-3xl hover:text-gray-400"
 			>
 				<FontAwesomeIcon icon={faGear} />

@@ -68,8 +68,8 @@ export default function Timer() {
 	}
 
 	function formatTimeLeft() {
-		const minutes = String(Math.floor(timeLeft));
-		const seconds = String(Math.floor((timeLeft * 60) % 60));
+		const minutes = String(Math.floor(Math.max(timeLeft, 0)));
+		const seconds = String(Math.floor(Math.max((timeLeft * 60) % 60, 0)));
 		const formatted =
 			minutes !== "0" ? `${minutes}:${seconds.padStart(2, "0")}` : seconds;
 
