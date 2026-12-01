@@ -8,14 +8,14 @@ export default function Settings() {
 
 	const {
 		workTimeMinutes,
+		setWorkTimeMinutes,
 		breakTimeMinutes,
 		setBreakTimeMinutes,
-		setWorkTimeMinutes,
 	} = useSettings();
 
 	const [newWorkTimeMinutes, setNewWorkTimeMinutes] = useState(workTimeMinutes);
 	const [newBreakTimeMinutes, setNewBreakTimeMinutes] =
-		useState(workTimeMinutes);
+		useState(breakTimeMinutes);
 
 	function handleNewWorkTimeChange(e: React.ChangeEvent<HTMLInputElement>) {
 		setNewWorkTimeMinutes(Number(e.currentTarget.value));
@@ -37,10 +37,10 @@ export default function Settings() {
 	const handleSave = (e: React.FormEvent) => {
 		e.preventDefault();
 		// Add your save logic / API call here
-		if (newWorkTimeMinutes) {
+		if (newWorkTimeMinutes !== workTimeMinutes) {
 			setWorkTimeMinutes(newWorkTimeMinutes);
 		}
-		if (newBreakTimeMinutes) {
+		if (newBreakTimeMinutes !== breakTimeMinutes) {
 			setBreakTimeMinutes(newBreakTimeMinutes);
 		}
 
@@ -105,7 +105,7 @@ export default function Settings() {
 								</p>
 							</div>
 							<input
-								placeholder={`${workTimeMinutes}`}
+								defaultValue={workTimeMinutes}
 								type="number"
 								onChange={handleNewWorkTimeChange}
 								className="w-20 rounded border-gray-300 text-2xl text-rose-300 focus:outline-none"
@@ -121,7 +121,7 @@ export default function Settings() {
 								</p>
 							</div>
 							<input
-								placeholder={`${breakTimeMinutes}`}
+								defaultValue={breakTimeMinutes}
 								type="number"
 								onChange={handleNewBreakTimeChange}
 								className="w-20 rounded border-gray-300 text-2xl text-rose-300 focus:outline-none"
