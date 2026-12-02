@@ -81,9 +81,9 @@ export default function Timer() {
 
 	return (
 		<div className="flex items-center justify-center">
-			<div className="flex flex-col items-center rounded-2xl bg-rose-300 px-15 py-12 shadow-2xl">
+			<div className="flex w-full flex-col items-center rounded-2xl bg-rose-300 py-12 shadow-2xl sm:h-auto sm:w-auto sm:px-15 sm:py-12">
 				<div className="inline-flex items-center justify-center gap-2 pb-3">
-					<p className="h-fit pb-1.5 text-2xl text-white">
+					<p className="h-fit pb-1.5 text-4xl text-white sm:pb-1.5 sm:text-2xl">
 						{isWorkTime ? "Work Time" : "Break Time"}
 					</p>
 					<button
@@ -97,18 +97,18 @@ export default function Timer() {
 					>
 						<FontAwesomeIcon
 							icon={faForwardStep}
-							className="cursor-pointer text-xl text-white hover:text-gray-300"
+							className="cursor-pointer text-3xl text-white hover:text-gray-300 sm:text-xl"
 						/>
 					</button>
 				</div>
 
-				<p className="min-w-[5ch] text-center font-sans text-9xl font-bold text-white text-shadow-2xs">
+				<p className="text-center font-sans text-9xl font-bold text-white text-shadow-2xs sm:min-w-[5ch] sm:text-9xl">
 					{formatTimeLeft()}
 				</p>
 				<button
 					type="button"
 					onClick={handleStartPause}
-					className="mt-3 h-fit w-fit cursor-pointer rounded-xl bg-white px-10 py-3 text-2xl text-rose-600 drop-shadow-lg transition-all hover:scale-105 active:scale-107"
+					className="mt-4 h-fit w-fit cursor-pointer rounded-xl bg-white px-10 py-3 text-2xl text-rose-600 drop-shadow-lg transition-all hover:scale-105 active:scale-107 sm:mt-3 sm:px-10 sm:py-3 sm:text-2xl"
 				>
 					{isRunning ? "Pause" : "Start"}
 				</button>

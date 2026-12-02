@@ -68,10 +68,10 @@ export default function ToDoList() {
 	}
 
 	return (
-		<div className="mt-20 mb-40 flex flex-col items-center">
+		<div className="mt-20 mb-60 flex flex-col items-center sm:mb-40">
 			<h1 className="mb-3 text-4xl font-bold text-rose-300">Tasks</h1>
 
-			<div className="mb-3 h-5 w-[45ch] overflow-hidden rounded-2xl border bg-white">
+			<div className="mb-3 h-5 w-[30ch] overflow-hidden rounded-2xl border bg-white sm:w-[45ch]">
 				<div
 					className="h-full bg-green-500 transition-all duration-300"
 					style={{ width: `${tasksCompletedPercentage}%` }}
@@ -81,17 +81,17 @@ export default function ToDoList() {
 			<ol>
 				{sortedTasks.map((task) => (
 					<li
-						className="flex w-[35ch] justify-between border-b p-3 text-2xl text-rose-300"
+						className="flex w-[25ch] justify-between border-b p-3 text-2xl text-rose-300 sm:w-[35ch]"
 						key={task.id}
 					>
-						<div className="flex flex-row items-center gap-3">
+						<div className="flex flex-row items-center gap-1 sm:gap-3">
 							<input
 								type="checkbox"
 								checked={task.completed}
 								className="peer h-6 w-6 cursor-pointer appearance-none rounded-full border checked:bg-red-300"
 								onChange={() => toggleTask(task.id)}
 							/>
-							<p className="max-w-[25ch] font-semibold wrap-break-word decoration-[1.5] peer-checked:line-through">
+							<p className="max-w-[15ch] font-semibold wrap-break-word decoration-[1.5] peer-checked:line-through sm:max-w-[25ch]">
 								{task.information}
 							</p>
 						</div>

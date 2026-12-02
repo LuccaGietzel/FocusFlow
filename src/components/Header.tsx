@@ -15,7 +15,7 @@ export default function Header() {
 				<FontAwesomeIcon icon={faEllipsisVertical} />
 			</button>
 			<div
-				className={`${explainationVisible ? "" : "hidden"} fixed inset-x-0 top-10 p-3 text-center text-xl text-gray-800`}
+				className={`${explainationVisible ? "" : "hidden"} fixed inset-x-0 top-10 z-50 p-3 text-center text-xl text-gray-800`}
 			>
 				<div className="absolute inset-0 bg-white/20 mask-[radial-gradient(ellipse_at_center,black_60%,transparent_85%)] py-5 backdrop-blur-md"></div>
 				<p
@@ -56,7 +56,7 @@ export default function Header() {
 				</p>
 			</div>
 
-			<h1 className="mt-4 mb-0 text-center text-7xl font-bold text-rose-300 text-shadow-lg">
+			<h1 className="mt-8 mb-0 text-center text-7xl font-bold text-rose-300 text-shadow-lg sm:mt-4">
 				Focus Flow
 			</h1>
 			<p className="mb-4 text-center text-xl font-bold text-gray-700 text-shadow-sm">
