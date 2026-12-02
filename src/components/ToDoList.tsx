@@ -1,7 +1,8 @@
 import { faTrash } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import type React from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import celebration from "../assets/celebration.mp3";
 
 type Task = {
 	id: `${string}-${string}-${string}-${string}-${string}`;
@@ -17,6 +18,7 @@ export default function ToDoList() {
 
 	const [newTaskInformation, setNewTaskInformation] = useState("");
 
+	const celebrationSoundRef = useRef(new Audio(celebration));
 	const tasksCompleted = tasks.filter((t) => t.completed).length;
 	const tasksCompletedPercentage =
 		tasks.length > 0 ? (tasksCompleted * 100) / tasks.length : 0;
@@ -66,6 +68,15 @@ export default function ToDoList() {
 		if (taskJSON == null) return [];
 		return JSON.parse(taskJSON);
 	}
+
+	useEffect(() => {
+		if (tasksCompletedPercentage === 100) {
+			celebrationSoundRef.current.currentTime = 0;
+			celebrationSoundRef.current
+				.play()
+				.catch((err) => console.log("Audio play blocked:", err));
+		}
+	}, [tasksCompletedPercentage]);
 
 	return (
 		<div className="mt-20 mb-60 flex flex-col items-center sm:mb-40">
